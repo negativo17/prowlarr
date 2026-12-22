@@ -26,7 +26,7 @@
 %endif
 
 Name:           prowlarr
-Version:        3.1.0.5799
+Version:        3.2.1.5871
 Release:        1%{?dist}
 Summary:        Indexer manager/proxy to integrate with your various PVR apps
 License:        GPLv3
@@ -134,6 +134,9 @@ find %{buildroot} -name "ffprobe" -exec chmod 0755 {} \;
 %{_unitdir}/%{name}.service
 
 %changelog
+* Tue Dec 22 2026 Simone Caronni <negativo17@gmail.com> - 3.2.1.5871-1
+- Update to 3.2.1.5871.
+
 * Mon Nov 23 2026 Simone Caronni <negativo17@gmail.com> - 3.1.0.5799-1
 - Update to 3.1.0.5799.
 
