@@ -38,6 +38,8 @@ Source0:        https://github.com/Prowlarr/Prowlarr/archive/v%{version}.tar.gz#
 Source1:        %{name}.sysusers.conf
 Source2:        %{name}.service
 Source3:        %{name}.xml
+# Update YamlDotNet for GHSA-r5w3-c3gf-w53h:
+Patch0:         https://github.com/Prowlarr/Prowlarr/commit/0478adc936c94ca8e2e83b0082646cedfad7a1ab.patch
 
 BuildRequires:  dotnet-sdk-%{dotnet}
 BuildRequires:  firewalld-filesystem
@@ -136,6 +138,7 @@ find %{buildroot} -name "ffprobe" -exec chmod 0755 {} \;
 %changelog
 * Tue Dec 22 2026 Simone Caronni <negativo17@gmail.com> - 3.2.1.5871-1
 - Update to 3.2.1.5871.
+- Update YamlDotNet to 18.1.2 (GHSA-r5w3-c3gf-w53h).
 
 * Mon Nov 23 2026 Simone Caronni <negativo17@gmail.com> - 3.1.0.5799-1
 - Update to 3.1.0.5799.
