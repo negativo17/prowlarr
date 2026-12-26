@@ -27,7 +27,7 @@
 
 Name:           prowlarr
 Version:        3.2.1.5871
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Indexer manager/proxy to integrate with your various PVR apps
 License:        GPLv3
 URL:            https://prowlarr.com/
@@ -49,6 +49,8 @@ BuildRequires:  nodejs
 BuildRequires:  systemd-rpm-macros
 BuildRequires:  tar
 BuildRequires:  yarnpkg
+
+%{?sysusers_requires_compat}
 
 Requires:       firewalld-filesystem
 Requires(post): firewalld-filesystem
@@ -116,6 +118,9 @@ install -D -m 0644 -p %{SOURCE3} %{buildroot}%{_prefix}/lib/firewalld/services/%
 find %{buildroot} -name "*.pdb" -delete
 find %{buildroot} -name "ffprobe" -exec chmod 0755 {} \;
 
+%pre
+%sysusers_create_compat %{SOURCE1}
+
 %post
 %systemd_post %{name}.service
 %firewalld_reload
@@ -136,6 +141,9 @@ find %{buildroot} -name "ffprobe" -exec chmod 0755 {} \;
 %{_unitdir}/%{name}.service
 
 %changelog
+* Sat Dec 26 2026 Simone Caronni <negativo17@gmail.com> - 3.2.1.5871-2
+- Fix sysusers creation.
+
 * Tue Dec 22 2026 Simone Caronni <negativo17@gmail.com> - 3.2.1.5871-1
 - Update to 3.2.1.5871.
 - Update YamlDotNet to 18.1.2 (GHSA-r5w3-c3gf-w53h).
