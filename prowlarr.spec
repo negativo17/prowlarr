@@ -27,7 +27,7 @@
 
 Name:           prowlarr
 Version:        2.7.0.5723
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Indexer manager/proxy to integrate with your various PVR apps
 License:        GPLv3
 URL:            https://prowlarr.com/
@@ -35,7 +35,6 @@ URL:            https://prowlarr.com/
 BuildArch:      x86_64 aarch64 armv7hl
 
 Source0:        https://github.com/Prowlarr/Prowlarr/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Source1:        %{name}.sysusers.conf
 Source2:        %{name}.service
 Source3:        %{name}.xml
 
@@ -50,6 +49,7 @@ BuildRequires:  yarnpkg
 
 Requires:       firewalld-filesystem
 Requires(post): firewalld-filesystem
+Requires(pre):  shadow-utils
 Requires:       libmediainfo
 Requires:       sqlite
 
@@ -107,12 +107,18 @@ mkdir -p %{buildroot}%{_sharedstatedir}/%{name}
 
 cp -a _output/net*/* _output/UI %{buildroot}%{_libdir}/%{name}/
 
-install -D -m 0644 -p %{SOURCE1} %{buildroot}%{_sysusersdir}/%{name}.conf
 install -D -m 0644 -p %{SOURCE2} %{buildroot}%{_unitdir}/%{name}.service
 install -D -m 0644 -p %{SOURCE3} %{buildroot}%{_prefix}/lib/firewalld/services/%{name}.xml
 
 find %{buildroot} -name "*.pdb" -delete
 find %{buildroot} -name "ffprobe" -exec chmod 0755 {} \;
+
+%pre
+getent group %{group} >/dev/null || groupadd -r %{group}
+getent passwd %{user} >/dev/null || \
+    useradd -r -g %{group} -d %{_sharedstatedir}/%{name} -s /sbin/nologin \
+    -c "%{name}" %{user}
+exit 0
 
 %post
 %systemd_post %{name}.service
@@ -130,10 +136,12 @@ find %{buildroot} -name "ffprobe" -exec chmod 0755 {} \;
 %attr(750,%{user},%{group}) %{_sharedstatedir}/%{name}
 %{_libdir}/%{name}
 %{_prefix}/lib/firewalld/services/%{name}.xml
-%{_sysusersdir}/%{name}.conf
 %{_unitdir}/%{name}.service
 
 %changelog
+* Sat Dec 26 2026 Simone Caronni <negativo17@gmail.com> - 2.7.0.5723-2
+- Fix user creation.
+
 * Wed Oct 28 2026 Simone Caronni <negativo17@gmail.com> - 2.7.0.5723-1
 - Update to 2.7.0.5723.
 
